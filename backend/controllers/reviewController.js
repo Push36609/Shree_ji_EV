@@ -38,3 +38,13 @@ export const createReview = async (req, res) => {
     res.status(500).json({ success: false, message: 'Server error submitting review' });
   }
 };
+
+export const deleteReview = async (req, res) => {
+  try {
+    await query('DELETE FROM reviews WHERE id = ?', [req.params.id]);
+    res.json({ success: true, message: 'Review deleted successfully' });
+  } catch (error) {
+    console.error('Error deleting review:', error);
+    res.status(500).json({ success: false, message: 'Server error deleting review' });
+  }
+};

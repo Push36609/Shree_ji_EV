@@ -1,7 +1,7 @@
 import React from 'react';
 
-const Gallery = () => {
-  const images = [
+const Gallery = ({ adminImages = [] }) => {
+  const defaultImages = [
     {
       url: '/images/scooter_hero.png',
       title: 'Neon Ride',
@@ -33,22 +33,23 @@ const Gallery = () => {
       category: 'Design'
     }
   ];
+  const images = [...adminImages, ...defaultImages];
 
   return (
-    <section id="gallery" className="py-24 relative bg-[#05080F]">
-      <div className="max-w-6xl mx-auto px-6 lg:px-8">
-        <div className="text-center max-w-2xl mx-auto mb-16 reveal">
-          <h2 className="font-['Syne',sans-serif] text-4xl lg:text-5xl font-extrabold text-white mb-6">THE <span className="bg-gradient-to-r from-indigo-500 via-violet-500 to-cyan-400 bg-clip-text text-transparent">GALLERY</span></h2>
-          <p className="text-slate-400 text-lg leading-relaxed">A visual walkthrough of our state-of-the-art designs, precision engineering, and rider highlights.</p>
+    <section id="gallery" className="py-14 sm:py-16 relative bg-deep dark:bg-dark-surface">
+      <div className="max-w-7xl mx-auto px-3 sm:px-5">
+        <div className="text-center max-w-2xl mx-auto mb-8 sm:mb-10 reveal">
+          <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-extrabold text-text dark:text-dark-text mb-4">THE <span className="text-gradient-light">GALLERY</span></h2>
+          <p className="text-muted dark:text-dark-muted text-lg leading-relaxed">A visual walkthrough of our state-of-the-art designs, precision engineering, and rider highlights.</p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 stagger-reveal">
           {images.map((img, idx) => (
-            <div key={idx} className="relative rounded-3xl overflow-hidden aspect-square bg-[#080D1C] group border border-white/5 shadow-lg">
-              <img src={img.url} alt={img.title} className="w-full h-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-110" />
-              <div className="absolute inset-0 bg-gradient-to-t from-white via-white/75 to-transparent flex flex-col justify-end p-8 opacity-0 transition-opacity duration-400 group-hover:opacity-100">
-                <span className="text-cyan-400 text-xs font-bold uppercase tracking-widest mb-2 transform translate-y-4 transition-transform duration-400 group-hover:translate-y-0">{img.category}</span>
-                <h3 className="font-['Syne',sans-serif] text-2xl font-bold text-white transform translate-y-4 transition-transform duration-400 delay-75 group-hover:translate-y-0">{img.title}</h3>
+            <div key={idx} className="relative rounded-3xl overflow-hidden aspect-square bg-surface dark:bg-dark-surface group border border-slate-200/50 dark:border-white/5 shadow-lg">
+              <img src={img.url} alt={img.title} className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-110" />
+              <div className="absolute inset-0 bg-gradient-to-t from-surface via-surface/75 to-transparent dark:from-dark-bg dark:via-dark-bg/75 dark:to-transparent flex flex-col justify-end p-5 sm:p-7 opacity-0 transition-opacity duration-400 group-hover:opacity-100">
+                <span className="text-brand-cyan dark:text-cyan-400 text-xs font-bold uppercase tracking-widest mb-2 transform translate-y-4 transition-transform duration-400 group-hover:translate-y-0">{img.category}</span>
+                <h3 className="font-display text-2xl font-bold text-text dark:text-dark-text transform translate-y-4 transition-transform duration-400 delay-75 group-hover:translate-y-0">{img.title}</h3>
               </div>
             </div>
           ))}
@@ -59,3 +60,4 @@ const Gallery = () => {
 };
 
 export default Gallery;
+

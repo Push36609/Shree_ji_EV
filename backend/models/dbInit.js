@@ -13,7 +13,19 @@ export async function initDb() {
         range_km INT NOT NULL,
         top_speed INT NOT NULL,
         charging_time VARCHAR(50) NOT NULL,
-        image_url VARCHAR(255) NOT NULL,
+        image_url LONGTEXT NOT NULL,
+        images LONGTEXT,
+        label VARCHAR(100),
+        battery VARCHAR(100),
+        color VARCHAR(100),
+        model_year VARCHAR(20),
+        variant VARCHAR(100),
+        motor_power VARCHAR(100),
+        warranty VARCHAR(150),
+        brakes VARCHAR(100),
+        tyres VARCHAR(100),
+        long_description TEXT,
+        features TEXT,
         description TEXT,
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
       )
@@ -28,6 +40,7 @@ export async function initDb() {
         scooter_id INT,
         date DATE NOT NULL,
         time TIME NOT NULL,
+        status VARCHAR(30) DEFAULT 'Pending',
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
         FOREIGN KEY (scooter_id) REFERENCES scooters(id) ON DELETE SET NULL
       )
@@ -43,6 +56,32 @@ export async function initDb() {
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
       )
     `);
+
+    // 4. Create gallery table
+    await query(`
+      CREATE TABLE IF NOT EXISTS gallery_images (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        title VARCHAR(150) NOT NULL,
+        category VARCHAR(100) NOT NULL,
+        image_url LONGTEXT NOT NULL,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      )
+    `);
+
+    await ensureColumn('scooters', 'label', 'VARCHAR(100)');
+    await ensureColumn('scooters', 'battery', 'VARCHAR(100)');
+    await ensureColumn('scooters', 'images', 'LONGTEXT');
+    await ensureColumn('scooters', 'color', 'VARCHAR(100)');
+    await ensureColumn('scooters', 'model_year', 'VARCHAR(20)');
+    await ensureColumn('scooters', 'variant', 'VARCHAR(100)');
+    await ensureColumn('scooters', 'motor_power', 'VARCHAR(100)');
+    await ensureColumn('scooters', 'warranty', 'VARCHAR(150)');
+    await ensureColumn('scooters', 'brakes', 'VARCHAR(100)');
+    await ensureColumn('scooters', 'tyres', 'VARCHAR(100)');
+    await ensureColumn('scooters', 'long_description', 'TEXT');
+    await ensureColumn('scooters', 'features', 'TEXT');
+    await ensureColumn('test_rides', 'status', "VARCHAR(30) DEFAULT 'Pending'");
+    await query('ALTER TABLE scooters MODIFY image_url LONGTEXT NOT NULL');
 
     // Seed scooters if empty
     const scootersCount = await query('SELECT COUNT(*) as count FROM scooters');
@@ -72,5 +111,22 @@ export async function initDb() {
   } catch (error) {
     console.error('Error initializing database:', error);
     throw error;
+  }
+}
+
+async function ensureColumn(table, column, definition) {
+  const rows = await query(
+    `
+      SELECT COUNT(*) AS count
+      FROM INFORMATION_SCHEMA.COLUMNS
+      WHERE TABLE_SCHEMA = DATABASE()
+      AND TABLE_NAME = ?
+      AND COLUMN_NAME = ?
+    `,
+    [table, column]
+  );
+
+  if (rows[0].count === 0) {
+    await query(`ALTER TABLE ${table} ADD COLUMN ${column} ${definition}`);
   }
 }
