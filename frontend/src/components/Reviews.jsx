@@ -1,12 +1,7 @@
-import React, { useState, useEffect } from 'react';
-import { Star, MessageSquarePlus, MessageSquareCode } from 'lucide-react';
+import React, { useState } from 'react';
+import { MessageSquarePlus, Star } from 'lucide-react';
 
-const Reviews = () => {
-  const [reviews, setReviews] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
-
-  // Review Form state
+const Reviews = ({ reviews = [], onReviewSaved }) => {
   const [showForm, setShowForm] = useState(false);
   const [formData, setFormData] = useState({
     customer_name: '',
@@ -15,26 +10,6 @@ const Reviews = () => {
   });
   const [formStatus, setFormStatus] = useState({ type: null, message: '' });
   const [submitting, setSubmitting] = useState(false);
-
-  const fetchReviews = async () => {
-    try {
-      const response = await fetch('/api/reviews');
-      const result = await response.json();
-      if (result.success) {
-        setReviews(result.data);
-      } else {
-        setError(result.message);
-      }
-    } catch (err) {
-      setError('Failed to fetch reviews.');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    fetchReviews();
-  }, []);
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -70,11 +45,9 @@ const Reviews = () => {
       const result = await response.json();
 
       if (result.success) {
+        onReviewSaved?.();
         setFormStatus({ type: 'success', message: 'Review submitted! Thank you.' });
         setFormData({ customer_name: '', rating: 5, comment: '' });
-        // Refresh reviews
-        fetchReviews();
-        // Hide form after a small delay
         setTimeout(() => {
           setShowForm(false);
           setFormStatus({ type: null, message: '' });
@@ -96,9 +69,7 @@ const Reviews = () => {
         <Star
           key={i}
           size={interactive ? 24 : 16}
-          className={`${
-            i <= rating ? 'fill-amber-500 text-amber-500' : 'text-slate-600'
-          } ${interactive ? 'cursor-pointer transition-transform duration-150 hover:scale-125' : ''}`}
+          className={`${i <= rating ? 'fill-amber-500 text-amber-500' : 'text-slate-400 dark:text-slate-600'} ${interactive ? 'cursor-pointer transition-transform duration-150 hover:scale-125' : ''}`}
           onClick={interactive ? () => handleRatingChange(i) : undefined}
         />
       );
@@ -106,35 +77,35 @@ const Reviews = () => {
     return stars;
   };
 
-  const inputClasses = "w-full bg-[#010206] border border-white/10 rounded-xl text-slate-50 text-base py-3.5 px-4 outline-none transition-all duration-300 focus:border-indigo-500 focus:bg-indigo-500/5 focus:shadow-[0_0_0_3px_rgba(99,102,241,0.15)] font-['Inter',sans-serif] resize-none";
+  const inputClasses = "w-full bg-white dark:bg-dark-bg border border-slate-200 dark:border-white/10 rounded-xl text-text dark:text-dark-text text-base py-3.5 px-4 outline-none transition-all duration-300 focus:border-brand-indigo focus:bg-brand-indigo/5 dark:focus:bg-brand-indigo/10 focus:shadow-[0_0_0_3px_rgba(99,102,241,0.15)] font-sans resize-none";
 
   return (
-    <section id="reviews" className="py-24 relative bg-[#010206]">
-      <div className="max-w-6xl mx-auto px-6 lg:px-8">
-        <div className="flex flex-col md:flex-row justify-between items-end gap-6 mb-16 reveal">
+    <section id="reviews" className="py-14 sm:py-16 relative bg-void dark:bg-dark-bg">
+      <div className="max-w-7xl mx-auto px-3 sm:px-5">
+        <div className="flex flex-col md:flex-row justify-between items-end gap-5 mb-8 sm:mb-10 reveal">
           <div className="max-w-2xl">
-            <h2 className="font-['Syne',sans-serif] text-4xl lg:text-5xl font-extrabold text-white mb-4">CUSTOMER <span className="bg-gradient-to-r from-indigo-500 via-violet-500 to-cyan-400 bg-clip-text text-transparent">REVIEWS</span></h2>
-            <p className="text-slate-400 text-lg leading-relaxed">Read what our owners say about their Electra scooters and booking experience.</p>
+            <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-extrabold text-text dark:text-dark-text mb-4">CUSTOMER <span className="text-gradient-light">REVIEWS</span></h2>
+            <p className="text-muted dark:text-dark-muted text-lg leading-relaxed">Read what our owners say about their Electra scooters and booking experience.</p>
           </div>
-          <button className="inline-flex justify-center items-center gap-2 px-6 py-3 rounded-xl font-semibold text-white bg-white/5 border border-white/10 hover:bg-white/10 hover:-translate-y-0.5 transition-all duration-300 cursor-pointer text-sm whitespace-nowrap" onClick={() => setShowForm(!showForm)}>
+          <button className="inline-flex justify-center items-center gap-2 px-6 py-3 rounded-xl font-semibold text-text dark:text-dark-text bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 hover:bg-indigo-50 dark:hover:bg-white/10 hover:-translate-y-0.5 transition-all duration-300 cursor-pointer text-sm whitespace-nowrap" onClick={() => setShowForm(!showForm)}>
             <MessageSquarePlus size={18} />
             {showForm ? 'View Reviews' : 'Write a Review'}
           </button>
         </div>
 
         {showForm ? (
-          <div className="light-card-violet max-w-2xl mx-auto bg-[#080D1C] border border-white/5 rounded-3xl p-8">
+          <div className="light-card-violet max-w-2xl mx-auto bg-surface dark:bg-dark-surface border border-slate-200/50 dark:border-white/5 rounded-3xl p-5 sm:p-7">
             <form onSubmit={handleFormSubmit}>
-              <h3 className="font-['Syne',sans-serif] text-2xl font-bold text-white mb-8">Share Your Ride Experience</h3>
+              <h3 className="font-display text-2xl font-bold text-text dark:text-dark-text mb-8">Share Your Ride Experience</h3>
               
               {formStatus.type && (
-                <div className={`p-4 rounded-xl flex items-center gap-3 mb-8 font-medium ${formStatus.type === 'success' ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' : 'bg-rose-500/10 text-rose-400 border border-rose-500/20'}`}>
+                <div className={`p-4 rounded-xl flex items-center gap-3 mb-8 font-medium ${formStatus.type === 'success' ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20' : 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20'}`}>
                   <span>{formStatus.message}</span>
                 </div>
               )}
 
               <div className="flex flex-col gap-2 mb-6">
-                <label className="text-sm font-semibold text-slate-300 ml-1">Your Name</label>
+                <label className="text-sm font-semibold text-text dark:text-dark-dim ml-1">Your Name</label>
                 <input
                   type="text"
                   name="customer_name"
@@ -146,14 +117,14 @@ const Reviews = () => {
               </div>
 
               <div className="flex flex-col gap-2 mb-6">
-                <label className="text-sm font-semibold text-slate-300 ml-1">Rating</label>
+                <label className="text-sm font-semibold text-text dark:text-dark-dim ml-1">Rating</label>
                 <div className="flex gap-2">
                   {renderStars(formData.rating, true)}
                 </div>
               </div>
 
               <div className="flex flex-col gap-2 mb-6">
-                <label className="text-sm font-semibold text-slate-300 ml-1">Your Review</label>
+                <label className="text-sm font-semibold text-text dark:text-dark-dim ml-1">Your Review</label>
                 <textarea
                   name="comment"
                   value={formData.comment}
@@ -164,34 +135,30 @@ const Reviews = () => {
                 />
               </div>
 
-              <button type="submit" className="w-full inline-flex justify-center items-center gap-2 px-10 py-4 rounded-xl font-bold text-white bg-gradient-to-r from-indigo-500 to-violet-500 shadow-[0_4px_24px_rgba(99,102,241,0.35)] hover:shadow-[0_8px_32px_rgba(139,92,246,0.45)] hover:-translate-y-0.5 transition-all duration-300 relative overflow-hidden before:absolute before:inset-0 before:bg-[linear-gradient(105deg,transparent_40%,rgba(255,255,255,0.18)_50%,transparent_60%)] before:-translate-x-full before:transition-transform before:duration-500 hover:before:translate-x-full border-none cursor-pointer text-base tracking-wider disabled:opacity-70 mt-4" disabled={submitting}>
+              <button type="submit" className="w-full inline-flex justify-center items-center gap-2 px-10 py-4 rounded-xl font-bold text-white bg-gradient-to-r from-brand-indigo to-brand-violet shadow-indigo-glow hover:shadow-violet-glow hover:-translate-y-0.5 transition-all duration-300 btn-shine border-none cursor-pointer text-base tracking-wider disabled:opacity-70 mt-4" disabled={submitting}>
                 {submitting ? 'Submitting...' : 'Submit Review'}
               </button>
             </form>
           </div>
         ) : (
           <div>
-            {loading ? (
-              <div className="text-center"><div className="loader"></div></div>
-            ) : error ? (
-              <p className="text-rose-500 font-medium text-center">{error}</p>
-            ) : reviews.length === 0 ? (
-              <p className="text-center text-slate-400">No reviews yet. Be the first to write one!</p>
+            {reviews.length === 0 ? (
+              <p className="text-center text-muted dark:text-dark-muted">No reviews yet. Be the first to write one!</p>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 stagger-reveal">
                 {reviews.map((review) => (
-                  <div key={review.id} className="light-card-cyan bg-[#080D1C] border border-white/5 rounded-2xl p-6 hover:-translate-y-1.5 hover:border-indigo-500/30 transition-all duration-400 flex flex-col h-full group">
+                  <div key={review.id} className="light-card-cyan bg-surface dark:bg-dark-surface border border-slate-200/50 dark:border-white/5 rounded-2xl p-6 hover:-translate-y-1.5 hover:border-brand-indigo/30 dark:hover:border-indigo-500/30 transition-all duration-400 flex flex-col h-full group">
                     <div className="flex items-center gap-4 mb-4">
-                      <div className="w-12 h-12 rounded-full bg-indigo-500/20 text-indigo-400 font-bold text-lg flex items-center justify-center shrink-0">
+                      <div className="w-12 h-12 rounded-full bg-brand-indigo/20 text-brand-indigo dark:text-indigo-400 font-bold text-lg flex items-center justify-center shrink-0">
                         {review.customer_name.charAt(0).toUpperCase()}
                       </div>
                       <div>
-                        <h4 className="font-['Syne',sans-serif] font-bold text-white text-lg">{review.customer_name}</h4>
+                        <h4 className="font-display font-bold text-text dark:text-dark-text text-lg">{review.customer_name}</h4>
                         <div className="flex gap-1 mt-1">{renderStars(review.rating)}</div>
                       </div>
                     </div>
-                    <p className="text-slate-400 leading-relaxed text-sm italic mb-6 flex-1">"{review.comment}"</p>
-                    <span className="text-xs text-slate-500 font-medium">
+                    <p className="text-muted dark:text-dark-muted leading-relaxed text-sm italic mb-6 flex-1">"{review.comment}"</p>
+                    <span className="text-xs text-dim dark:text-dark-muted font-medium">
                       {new Date(review.created_at).toLocaleDateString('en-IN', {
                         day: 'numeric',
                         month: 'short',
@@ -210,3 +177,4 @@ const Reviews = () => {
 };
 
 export default Reviews;
+

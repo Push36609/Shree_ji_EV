@@ -1,95 +1,65 @@
-import React from 'react';
-import { ArrowRight, Calendar, Zap } from 'lucide-react';
+import React, { useRef, useState } from 'react';
+import { ArrowDown, Calendar, Rotate3D, Zap } from 'lucide-react';
 
-const scrollTo = (id) => {
-  const el = document.getElementById(id);
-  if (!el) return;
-  window.scrollTo({ top: el.getBoundingClientRect().top + window.pageYOffset - 80, behavior: 'smooth' });
+const Hero = ({ scrollTo }) => {
+  const [pointer, setPointer] = useState({ x: 0, y: 0 });
+  const stageRef = useRef(null);
+
+  const handlePointerMove = (event) => {
+    const bounds = stageRef.current?.getBoundingClientRect();
+    if (!bounds) return;
+    setPointer({
+      x: ((event.clientX - bounds.left) / bounds.width - 0.5) * 2,
+      y: ((event.clientY - bounds.top) / bounds.height - 0.5) * 2,
+    });
+  };
+
+  return (
+    <section id="hero" className="pt-28 sm:pt-32 sm:pb-20 relative overflow-hidden">
+      <div className="w-full mx-auto px-1.5 sm:px-3 lg:px-5 relative z-10">
+        <div className="grid grid-cols-1 lg:grid-cols-[1.45fr_.55fr] gap-3 sm:gap-5 items-stretch">
+          <div className="poster-frame group relative aspect-[1599/816] rounded-2xl sm:rounded-[28px] overflow-hidden border border-white/50 dark:border-white/15 bg-white dark:bg-slate-950 shadow-[0_28px_80px_rgba(15,23,42,.22)] dark:shadow-[0_28px_80px_rgba(0,0,0,.48)]">
+            <img src="/images/Paster.jpeg" alt="Shree Ji EV Motors offers and electric scooters" className="w-full h-full object-contain poster-float dark:hidden" />
+            <img src="/images/poster-dark.png" alt="Shree Ji EV Motors offers and electric scooters" className="hidden w-full h-full object-contain poster-float dark:block" />
+            <div className="absolute inset-0 poster-sheen pointer-events-none" />
+            <div className="absolute left-4 top-4 sm:left-6 sm:top-6 inline-flex items-center gap-2 rounded-full px-3 py-2 bg-white/75 dark:bg-slate-950/45 backdrop-blur-xl border border-white/60 dark:border-white/20 text-[10px] sm:text-xs font-bold uppercase tracking-[.15em] text-slate-700 dark:text-cyan-100">
+              <Zap size={14} className="text-emerald-500" /> Authorized EV dealer
+            </div>
+          </div>
+
+          <div
+            ref={stageRef}
+            onPointerMove={handlePointerMove}
+            onPointerLeave={() => setPointer({ x: 0, y: 0 })}
+            className="scooter-stage rounded-2xl sm:rounded-[28px] min-h-[300px] sm:min-h-[390px] overflow-hidden relative flex flex-col items-center justify-center"
+          >
+            <div className="absolute top-5 left-5 sm:top-6 sm:left-6 inline-flex items-center gap-2 text-[10px] sm:text-xs font-bold uppercase tracking-[.16em] text-slate-600 dark:text-cyan-200">
+              <Rotate3D size={15} className="text-brand-indigo dark:text-cyan-400" /> 360° showcase
+            </div>
+            <div className="absolute top-5 right-5 sm:top-6 sm:right-6 text-[10px] font-medium text-muted dark:text-dark-muted">Move your cursor</div>
+            <div className="scooter-turntable" style={{ '--tilt-x': `${pointer.x * 11}deg`, '--tilt-y': `${pointer.y * -8}deg` }}>
+              <img src="/images/ev-scooter-3d.png" alt="3D electric scooter on a display base" className="scooter-model" draggable="false" />
+            </div>
+            <div className="absolute bottom-5 sm:bottom-6 flex items-center gap-2 rounded-full px-3 py-1.5 bg-white/55 dark:bg-white/[.08] border border-white/65 dark:border-white/15 backdrop-blur-xl text-[10px] sm:text-xs font-medium text-muted dark:text-dark-muted">
+              <span className="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-pulse" /> Interactive product view
+            </div>
+          </div>
+        </div>
+
+        <div className="glass-panel mt-5 sm:mt-7 rounded-2xl sm:rounded-3xl p-5 sm:p-7 lg:p-8 flex flex-col lg:flex-row lg:items-center gap-6 lg:justify-between">
+          <div className="max-w-2xl">
+            <p className="text-emerald-600 dark:text-cyan-300 text-xs font-bold uppercase tracking-[.18em] mb-2">Ride the future</p>
+            <h1 className="font-space text-3xl sm:text-4xl lg:text-5xl font-bold tracking-[-.045em] leading-tight text-text dark:text-dark-text">A smarter way to own your <span className="text-gradient-light">electric ride.</span></h1>
+            <p className="mt-3 text-sm sm:text-base text-muted dark:text-dark-muted leading-7">Explore reliable electric scooters, flexible finance options, and personal guidance from Shree Ji EV Motors.</p>
+          </div>
+          <div className="flex flex-col sm:flex-row gap-3 shrink-0">
+            <button className="inline-flex justify-center items-center gap-2 px-6 py-3.5 rounded-xl font-semibold text-white bg-gradient-to-r from-brand-indigo to-brand-violet dark:from-cyan-500 dark:to-cyan-700 shadow-indigo-glow hover:-translate-y-1 transition-all duration-300 btn-shine border-none cursor-pointer text-sm" onClick={() => scrollTo('scooters')}>Explore scooters <ArrowDown size={16} /></button>
+            <button className="inline-flex justify-center items-center gap-2 px-6 py-3.5 rounded-xl font-semibold text-text dark:text-dark-text glass-button hover:-translate-y-1 transition-all duration-300 cursor-pointer text-sm" onClick={() => scrollTo('book-ride')}><Calendar size={16} /> Book a test ride</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
 };
-
-const Hero = () => (
-  <section id="hero" className="min-h-[100svh] pt-28 sm:pt-32 pb-16 sm:pb-20 flex items-center relative overflow-hidden">
-    <div className="max-w-6xl mx-auto px-5 sm:px-6 lg:px-8 w-full grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-8 items-center relative z-10">
-
-      {/* LEFT — Copy */}
-      <div className="flex flex-col z-10">
-        <div className="inline-flex items-center gap-3 px-4 py-2 rounded-full bg-white/5 border border-white/10 w-fit mb-6">
-          <span className="w-2 h-2 rounded-full bg-cyan-400 shadow-[0_0_10px_rgba(34,211,238,0.8)] pulse-dot" />
-          <span className="text-cyan-400 font-semibold tracking-wide text-xs uppercase">Next-Gen Electric Mobility</span>
-        </div>
-
-        <h1 className="font-['Space_Grotesk',sans-serif] text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold leading-[.98] tracking-[-0.06em] text-white mb-7">
-          <span className="hero-line block overflow-hidden"><span>YOUR NEXT</span></span>
-          <span className="hero-line block overflow-hidden"><span className="italic bg-gradient-to-r from-indigo-500 via-violet-500 to-cyan-400 bg-clip-text text-transparent">RIDING 🏍️🏍️</span></span>
-          <span className="hero-line block overflow-hidden"><span>PARTNER.</span></span>
-        </h1>
-
-        <p className="font-['Space_Grotesk',sans-serif] text-lg text-slate-400 max-w-xl leading-8 mb-10">
-          Smart. Powerful. Zero-emission. Experience instant torque, intelligent navigation,
-          and a ride that redefines urban commuting forever.
-        </p>
-
-        <div className="flex flex-col sm:flex-row gap-4">
-          <button className="inline-flex justify-center items-center gap-2 px-8 py-4 rounded-xl font-semibold text-white bg-gradient-to-r from-indigo-500 to-violet-500 shadow-[0_4px_24px_rgba(99,102,241,0.35)] hover:shadow-[0_8px_32px_rgba(139,92,246,0.45)] hover:-translate-y-1 transition-all duration-300 relative overflow-hidden before:absolute before:inset-0 before:bg-[linear-gradient(105deg,transparent_40%,rgba(255,255,255,0.18)_50%,transparent_60%)] before:-translate-x-full before:transition-transform before:duration-500 hover:before:translate-x-full border-none cursor-pointer text-base" onClick={() => scrollTo('scooters')}>
-            Explore Models <ArrowRight size={16} />
-          </button>
-          <button className="inline-flex justify-center items-center gap-2 px-8 py-4 rounded-xl font-semibold text-white bg-white/5 border border-white/10 hover:bg-white/10 hover:-translate-y-1 transition-all duration-300 cursor-pointer text-base" onClick={() => scrollTo('book-ride')}>
-            <Calendar size={16} /> Book Free Ride
-          </button>
-        </div>
-
-        {/* Key stats */}
-        <div className="flex flex-wrap gap-8 lg:gap-12 mt-12 pt-10 border-t border-white/10">
-          <div className="flex flex-col gap-1">
-            <div className="text-3xl font-['Syne',sans-serif] font-bold text-white">195km</div>
-            <div className="text-sm text-slate-400 font-medium">True Range</div>
-          </div>
-          <div className="hidden sm:block w-px h-12 bg-white/10" />
-          <div className="flex flex-col gap-1">
-            <div className="text-3xl font-['Syne',sans-serif] font-bold text-white">3.3s</div>
-            <div className="text-sm text-slate-400 font-medium">0–40 km/h</div>
-          </div>
-          <div className="hidden sm:block w-px h-12 bg-white/10" />
-          <div className="flex flex-col gap-1">
-            <div className="text-3xl font-['Syne',sans-serif] font-bold text-white">₹0.15</div>
-            <div className="text-sm text-slate-400 font-medium">Per KM Cost</div>
-          </div>
-        </div>
-      </div>
-
-      {/* RIGHT — Image */}
-      <div className="relative lg:h-[600px] flex items-center justify-center">
-        <div className="relative w-full max-w-[340px] sm:max-w-lg mx-auto before:absolute before:inset-0 before:bg-gradient-to-b before:from-indigo-500/20 before:to-transparent before:rounded-full before:blur-3xl before:-z-10 after:absolute after:inset-10 after:border after:border-white/10 after:rounded-full after:animate-[ringSpin_12s_linear_infinite]">
-          <img
-            src="/images/scooter_hero.png"
-            alt="Electra Electric Scooter"
-            className="w-full h-auto drop-shadow-[0_30px_60px_rgba(0,0,0,0.5)] hero-float relative z-10"
-          />
-
-          {/* Floating badge — top right */}
-          <div className="hidden sm:flex absolute top-10 -right-4 lg:-right-12 bg-[#0D1425]/90 backdrop-blur-md border border-white/10 rounded-2xl p-4 items-center gap-4 shadow-[0_20px_40px_rgba(0,0,0,0.5)] z-20 badge-bob">
-            <div className="w-12 h-12 rounded-full flex items-center justify-center text-xl bg-indigo-500/20 text-indigo-400">
-              <Zap size={18} />
-            </div>
-            <div>
-              <div className="text-xs text-slate-400 font-medium mb-0.5">Charge Time</div>
-              <div className="text-sm font-bold text-white">5 Hours</div>
-            </div>
-          </div>
-
-          {/* Floating badge — bottom left */}
-          <div className="hidden sm:flex absolute bottom-10 -left-4 lg:-left-12 bg-[#0D1425]/90 backdrop-blur-md border border-white/10 rounded-2xl p-4 items-center gap-4 shadow-[0_20px_40px_rgba(0,0,0,0.5)] z-20 badge-bob-delay">
-            <div className="w-12 h-12 rounded-full flex items-center justify-center text-xl bg-amber-500/20 text-amber-400">⭐</div>
-            <div>
-              <div className="text-xs text-slate-400 font-medium mb-0.5">Happy Riders</div>
-              <div className="text-sm font-bold text-white">12,000+</div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-    </div>
-  </section>
-);
 
 export default Hero;
